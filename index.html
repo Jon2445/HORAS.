@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HORAS DANA</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <style>
+    :root {
+      --bg: #111111;
+      --fg: #ffffff;
+      --accent: #007bff;
+      --danger: #d9534f;
+      --card: #1b1b1b;
+      --muted: #aaaaaa;
+      --today: #1f2937;
+      --selected: #2563eb;
+      --border: #333333;
+      --correturnos: #22c55e;
+      --extra: #facc15;
+      --dosporuno: #38bdf8;
+      --resta: #f97373;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 10px 12px 40px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    header img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: 0.04em;
+    }
+
+    header small {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .card {
+      background-color: var(--card);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid #222;
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .totals-main {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .totals-main strong {
+      font-size: 22px;
+    }
+
+    .totals-detail {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .totals-breakdown {
+      margin-top: 6px;
+      font-size: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px 10px;
+    }
+
+    .totals-breakdown span.label {
+      color: var(--muted);
+    }
+
+    .optional-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    .optional-row button {
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .optional-row button:active {
+      transform: scale(0.96);
+    }
+
+    .optional-row small {
+      color: var(--muted);
+    }
+
+    .month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .month-header button {
+      border-radius: 999px;
+      border: none;
+      background: #222;
+      color: #fff;
+      padding: 2px 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .month-header button:active {
+      transform: scale(0.96);
+    }
+
+    .month-header span {
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    table.calendar {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 11px;
+    }
+
+    .calendar th {
+      padding: 4px 2px;
+      color: var(--muted);
+      font-weight: 500;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .calendar td {
+      padding: 2px;
+      vertical-align: top;
+      height: 52px;
+    }
+
+    .day-cell {
+      border-radius: 6px;
+      padding: 4px 3px;
+      cursor: pointer;
+      position: relative;
+      min-height: 40px;
+    }
+
+    .day-cell.empty {
+      cursor: default;
+    }
+
+    .day-number {
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .day-impact {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .day-cell.today {
+      background-color: var(--today);
+    }
+
+    .day-cell.selected {
+      outline: 2px solid var(--selected);
+      outline-offset: 0;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border: 1px solid #333;
+      cursor: pointer;
+      background-color: #181818;
+      color: #ddd;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill span.dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .pill-correturnos span.dot { background-color: var(--correturnos); }
+    .pill-2x1 span.dot { background-color: var(--dosporuno); }
+    .pill-extra span.dot { background-color: var(--extra); }
+    .pill-resta span.dot { background-color: var(--resta); }
+
+    .pill.active {
+      border-color: var(--accent);
+      background-color: #0b2345;
+      color: #fff;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .input-row input {
+      flex: 1;
+      border-radius: 8px;
+      border: 1px solid #333;
+      padding: 6px 8px;
+      background: #111;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .input-row button {
+      border-radius: 8px;
+      border: none;
+      padding: 6px 10px;
+      font-size: 14px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .input-row button:active {
+      transform: scale(0.96);
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: left;
+      margin-bottom: 4px;
+    }
+
+    .day-info-title {
+      font-size: 13px;
+      margin: 6px 0 2px;
+      font-weight: 600;
+    }
+
+    .day-impact-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: left;
+    }
+
+    .history-list {
+      max-height: 130px;
+      overflow-y: auto;
+      font-size: 12px;
+      text-align: left;
+      padding-right: 4px;
+    }
+
+    .history-item {
+      margin-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .badge-mode {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #000;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .badge-correturnos { background-color: var(--correturnos); }
+    .badge-extra { background-color: var(--extra); }
+    .badge-2x1 { background-color: var(--dosporuno); }
+    .badge-resta { background-color: var(--resta); }
+
+    .history-text {
+      color: #ddd;
+    }
+
+    .subtitle {
+      margin: 0 0 4px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .btn-small {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: none;
+      background: #222;
+      color: #ddd;
+      cursor: pointer;
+    }
+
+    .btn-small.danger {
+      background: #3b1111;
+      color: #fca5a5;
+    }
+
+    .btn-small:active {
+      transform: scale(0.96);
+    }
+
+    footer {
+      margin-top: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 360px) {
+      .app {
+        padding: 8px 6px 30px;
+      }
+    }
+  </style>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function (e) {
+          console.log("SW error:", e);
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="icon-192.png" alt="Horas Dana" />
+    <div>
+      <h1>HORAS DANA</h1>
+      <small>Seguimiento de horas · Correturnos · 2x1 · Opcionales · Extra</small>
+    </div>
+  </header>
+
+  <!-- RESUMEN ARRIBA -->
+  <section class="card" id="totales-card">
+    <h2>RESUMEN</h2>
+    <div class="totals-main">
+      <div>
+        <div class="totals-detail">Horas disponibles</div>
+        <strong id="total-disponible">0.0 h</strong>
+      </div>
+      <div class="totals-detail" id="total-detalle-dias">
+        (0 días y 0.0 h)
+      </div>
+    </div>
+
+    <div class="totals-breakdown">
+      <span class="label">Correturnos:</span>
+      <span id="total-correturnos">0.0 h</span>
+      <span class="label">Horas 2x1 (base):</span>
+      <span id="total-2x1-base">0.0 h</span>
+      <span class="label">Horas 2x1 reales:</span>
+      <span id="total-2x1-reales">0.0 h</span>
+      <span class="label">Horas opcionales:</span>
+      <span id="total-opcionales">0.0 h</span>
+      <span class="label">Horas extra (no suman):</span>
+      <span id="total-extra">0.0 h</span>
+    </div>
+
+    <div class="optional-row">
+      <button id="btn-opt-minus">-</button>
+      <button id="btn-opt-plus">+</button>
+      <div>
+        <div id="label-opcionales">0 días opcionales (0.0 h)</div>
+        <small>Los días opcionales se cuentan a razón de 8 h por día.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="card">
+    <div class="month-header">
+      <button id="btn-prev">&lt;</button>
+      <span id="month-label">MES</span>
+      <button id="btn-next">&gt;</button>
+    </div>
+
+    <table class="calendar">
+      <thead>
+        <tr>
+          <th>L</th><th>M</th><th>X</th><th>J</th><th>V</th><th>S</th><th>D</th>
+        </tr>
+      </thead>
+      <tbody id="calendar-body">
+      </tbody>
+    </table>
+  </section>
+
+  <!-- DÍA SELECCIONADO -->
+  <section class="card" id="day-section" style="display:none;">
+    <div class="day-info-title" id="selected-date-label"></div>
+    <div class="day-impact-label" id="day-impact-label"></div>
+
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+      <span class="subtitle">MODALIDAD</span>
+      <button class="btn-small danger" id="btn-clear-day">Borrar día</button>
+    </div>
+
+    <div class="pill-row">
+      <div class="pill pill-correturnos active" data-mode="Correturnos">
+        <span class="dot"></span> Correturnos
+      </div>
+      <div class="pill pill-2x1" data-mode="2x1">
+        <span class="dot"></span> 2x1
+      </div>
+      <div class="pill pill-extra" data-mode="Extra">
+        <span class="dot"></span> Extra
+      </div>
+      <div class="pill pill-resta" data-mode="Resta">
+        <span class="dot"></span> Resta
+      </div>
+    </div>
+
+    <div class="hint">
+      Introduce horas positivas para sumar, negativas para restar.  
+      Ejemplos: <strong>8</strong>, <strong>-4</strong>, <strong>3.5</strong>
+    </div>
+
+    <div class="input-row">
+      <input id="hours-input" type="number" step="0.1" inputmode="decimal" placeholder="Horas (ej: 8, -4, 3.5)">
+      <button id="btn-apply">Guardar</button>
+    </div>
+
+    <div class="subtitle">HISTÓRICO DEL DÍA</div>
+    <div class="history-list" id="day-history"></div>
+  </section>
+
+  <!-- HISTÓRICO TOTAL -->
+  <section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <span class="subtitle">HISTÓRICO TOTAL</span>
+      <button class="btn-small danger" id="btn-reset-all">Reiniciar todo</button>
+    </div>
+    <div class="history-list" id="global-history"></div>
+  </section>
+
+  <footer>
+    By Jon Hualde master of masters
+  </footer>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    const STORAGE_KEY = "horas_dana_state_v2";
+    const DB_NAME = "horas_dana_db";
+    const DB_VERSION = 1;
+    const DB_STORE = "state";
+
+    let state = {
+      optionalDays: 0,
+      records: {} // dateKey -> [{hours, mode, timestamp}]
+    };
+
+    let currentYear, currentMonth;
+    let selectedDate = null;
+    let selectedMode = "Correturnos";
+
+    function openDb() {
+      return new Promise(function (resolve, reject) {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = function () {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) {
+            db.createObjectStore(DB_STORE);
+          }
+        };
+        request.onsuccess = function () {
+          resolve(request.result);
+        };
+        request.onerror = function () {
+          reject(request.error);
+        };
+      });
+    }
+
+    function loadFromIndexedDB() {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const store = tx.objectStore(DB_STORE);
+          const req = store.get("state");
+          req.onsuccess = function () {
+            resolve(req.result || null);
+          };
+          req.onerror = function () {
+            reject(req.error);
+          };
+        });
+      });
+    }
+
+    function saveToIndexedDB(data) {
+      return openDb().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          const store = tx.objectStore(DB_STORE);
+          const req = store.put(data, "state");
+          req.onsuccess = function () { resolve(); };
+          req.onerror = function () { reject(req.error); };
+        });
+      });
+    }
+
+    async function loadState() {
+      let loaded = false;
+      try {
+        const data = await loadFromIndexedDB();
+        if (data && typeof data === "object") {
+          if (typeof data.optionalDays === "number") {
+            state.optionalDays = data.optionalDays;
+          }
+          if (data.records && typeof data.records === "object") {
+            state.records = data.records;
+          }
+          loaded = true;
+        }
+      } catch (e) {
+        console.log("IDB read error:", e);
+      }
+
+      if (!loaded) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.optionalDays === "number") {
+              state.optionalDays = parsed.optionalDays;
+            }
+            if (parsed.records && typeof parsed.records === "object") {
+              state.records = parsed.records;
+            }
+          }
+        } catch (e) {
+          console.log("localStorage read error:", e);
+        }
+
+        try {
+          await saveToIndexedDB({
+            optionalDays: state.optionalDays,
+            records: state.records
+          });
+        } catch (e) {
+          console.log("IDB write (from LS) error:", e);
+        }
+      }
+    }
+
+    async function saveState() {
+      const data = {
+        optionalDays: state.optionalDays,
+        records: state.records
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.log("localStorage write error:", e);
+      }
+      try {
+        await saveToIndexedDB(data);
+      } catch (e) {
+        console.log("IDB write error:", e);
+      }
+    }
+
+    function dateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function computeDayEffective(key) {
+      const recs = state.records[key] || [];
+      let total = 0;
+      for (let i = 0; i < recs.length; i++) {
+        const r = recs[i];
+        const h = Number(r.hours) || 0;
+        const mode = r.mode;
+        if (mode === "Correturnos") {
+          total += h;
+        } else if (mode === "2x1") {
+          total += h * 2;
+        } else if (mode === "Resta") {
+          total += h;
+        } else if (mode === "Extra") {
+        }
+      }
+      return total;
+    }
+
+    function computeTotals() {
+      let totalDisponibles = state.optionalDays * 8.0;
+      let totalExtra = 0.0;
+      let base2x1 = 0.0;
+      let totalCorreturnos = 0.0;
+
+      for (const key in state.records) {
+        const recs = state.records[key] || [];
+        for (let i = 0; i < recs.length; i++) {
+          const r = recs[i];
+          const h = Number(r.hours) || 0;
+          const mode = r.mode;
+          if (mode === "Correturnos") {
+            totalCorreturnos += h;
+            totalDisponibles += h;
+          } else if (mode === "2x1") {
+            base2x1 += h;
+            totalDisponibles += h * 2;
+          } else if (mode === "Resta") {
+            totalDisponibles += h;
+          } else if (mode === "Extra") {
+            totalExtra += h;
+          }
+        }
+      }
+
+      return {
+        totalDisponibles: totalDisponibles,
+        totalExtra: totalExtra,
+        base2x1: base2x1,
+        real2x1: base2x1 * 2,
+        totalCorreturnos: totalCorreturnos
+      };
+    }
+
+    function renderCalendar() {
+      const monthLabel = document.getElementById("month-label");
+      const tbody = document.getElementById("calendar-body");
+      tbody.innerHTML = "";
+
+      const months = [
+        "Enero","Febrero","Marzo","Abril","Mayo","Junio",
+        "Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"
+      ];
+      monthLabel.textContent = months[currentMonth] + " " + currentYear;
+
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const jsDay = firstDay.getDay();
+      const startCol = (jsDay + 6) % 7;
+      const numDays = daysInMonth(currentYear, currentMonth);
+
+      const today = new Date();
+      const todayKey = dateKey(today);
+
+      let row = document.createElement("tr");
+      let col = 0;
+
+      for (let i = 0; i < startCol; i++) {
+        const td = document.createElement("td");
+        row.appendChild(td);
+        col++;
+      }
+
+      for (let d = 1; d <= numDays; d++) {
+        if (col === 7) {
+          tbody.appendChild(row);
+          row = document.createElement("tr");
+          col = 0;
+        }
+        const td = document.createElement("td");
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        const thisDate = new Date(currentYear, currentMonth, d);
+        const key = dateKey(thisDate);
+        const impact = computeDayEffective(key);
+
+        const numDiv = document.createElement("div");
+        numDiv.className = "day-number";
+        numDiv.textContent = d;
+        cell.appendChild(numDiv);
+
+        if (Math.abs(impact) > 0.0001) {
+          const impDiv = document.createElement("div");
+          impDiv.className = "day-impact";
+          const sign = impact > 0 ? "+" : "";
+          impDiv.textContent = sign + impact.toFixed(1) + " h";
+          cell.appendChild(impDiv);
+        }
+
+        if (key === todayKey) {
+          cell.classList.add("today");
+        }
+
+        if (selectedDate && key === dateKey(selectedDate)) {
+          cell.classList.add("selected");
+        }
+
+        cell.addEventListener("click", function () {
+          selectedDate = thisDate;
+          renderAll();
+        });
+
+        td.appendChild(cell);
+        row.appendChild(td);
+        col++;
+      }
+
+      if (col > 0) {
+        while (col < 7) {
+          const td = document.createElement("td");
+          row.appendChild(td);
+          col++;
+        }
+        tbody.appendChild(row);
+      }
+    }
+
+    function renderDaySection() {
+      const section = document.getElementById("day-section");
+      const label = document.getElementById("selected-date-label");
+      const impactLabel = document.getElementById("day-impact-label");
+      const history = document.getElementById("day-history");
+
+      if (!selectedDate) {
+        section.style.display = "none";
+        return;
+      }
+      section.style.display = "block";
+
+      const key = dateKey(selectedDate);
+      const d = String(selectedDate.getDate()).padStart(2, "0");
+      const m = String(selectedDate.getMonth() + 1).padStart(2, "0");
+      const y = selectedDate.getFullYear();
+      label.textContent = "Fecha seleccionada: " + d + "/" + m + "/" + y;
+
+      const impact = computeDayEffective(key);
+      const sign = impact > 0 ? "+" : "";
+      impactLabel.textContent =
+        "Impacto en horas disponibles: " + sign + impact.toFixed(1) + " h";
+
+      const recs = state.records[key] || [];
+      history.innerHTML = "";
+      if (recs.length === 0) {
+        const p = document.createElement("div");
+        p.textContent = "No hay movimientos en este día.";
+        p.style.color = "#888";
+        history.appendChild(p);
+        return;
+      }
+
+      const sorted = recs.slice().sort(function (a, b) {
+        const ta = a.timestamp || "";
+        const tb = b.timestamp || "";
+        if (ta < tb) return -1;
+        if (ta > tb) return 1;
+        return 0;
+      });
+
+      for (let i = 0; i < sorted.length; i++) {
+        const r = sorted[i];
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const badge = document.createElement("span");
+        badge.className = "badge-mode history-badge";
+        if (r.mode === "Correturnos") badge.classList.add("badge-correturnos");
+        else if (r.mode === "Extra") badge.classList.add("badge-extra");
+        else if (r.mode === "2x1") badge.classList.add("badge-2x1");
+        else if (r.mode === "Resta") badge.classList.add("badge-resta");
+        badge.textContent = r.mode;
+
+        const txt = document.createElement("span");
+        txt.className = "history-text";
+        const h = Number(r.hours) || 0;
+        const signLine = h > 0 ? "+" : "";
+        let line = signLine + h.toFixed(1) + " h";
+        if (r.mode === "2x1") {
+          line += " (equiv. " + (h * 2).toFixed(1) + " h)";
+        }
+        if (r.timestamp) {
+          const ts = new Date(r.timestamp);
+          const hh = String(ts.getHours()).padStart(2, "0");
+          const mm = String(ts.getMinutes()).padStart(2, "0");
+          line += " · " + hh + ":" + mm;
+        }
+        txt.textContent = line;
+
+        item.appendChild(badge);
+        item.appendChild(txt);
+        history.appendChild(item);
+      }
+    }
+
+    function renderGlobalHistory() {
+      const cont = document.getElementById("global-history");
+      cont.innerHTML = "";
+
+      const entries = [];
+      for (const key in state.records) {
+        const recs = state.records[key] || [];
+        for (let i = 0; i < recs.length; i++) {
+          const r = recs[i];
+          entries.push({
+            dateKey: key,
+            hours: r.hours,
+            mode: r.mode,
+            timestamp: r.timestamp
+          });
+        }
+      }
+
+      if (entries.length === 0) {
+        const p = document.createElement("div");
+        p.textContent = "No hay movimientos registrados todavía.";
+        p.style.color = "#888";
+        cont.appendChild(p);
+        return;
+      }
+
+      // Total: orden descendente (más recientes primero), sin recorte
+      entries.sort(function (a, b) {
+        const ta = a.timestamp || "";
+        const tb = b.timestamp || "";
+        if (ta < tb) return 1;
+        if (ta > tb) return -1;
+        return 0;
+      });
+
+      for (let i = 0; i < entries.length; i++) {
+        const r = entries[i];
+        const item = document.createElement("div");
+        item.className = "history-item";
+
+        const badge = document.createElement("span");
+        badge.className = "badge-mode";
+        if (r.mode === "Correturnos") badge.classList.add("badge-correturnos");
+        else if (r.mode === "Extra") badge.classList.add("badge-extra");
+        else if (r.mode === "2x1") badge.classList.add("badge-2x1");
+        else if (r.mode === "Resta") badge.classList.add("badge-resta");
+        badge.textContent = r.mode;
+
+        const txt = document.createElement("span");
+        txt.className = "history-text";
+        const h = Number(r.hours) || 0;
+        const signLine = h > 0 ? "+" : "";
+        let line = signLine + h.toFixed(1) + " h";
+        if (r.mode === "2x1") {
+          line += " (equiv. " + (h * 2).toFixed(1) + " h)";
+        }
+        if (r.dateKey) {
+          const parts = r.dateKey.split("-");
+          if (parts.length === 3) {
+            line = parts[2] + "/" + parts[1] + "/" + parts[0] + " · " + line;
+          }
+        }
+        if (r.timestamp) {
+          const ts = new Date(r.timestamp);
+          const hh = String(ts.getHours()).padStart(2, "0");
+          const mm = String(ts.getMinutes()).padStart(2, "0");
+          line += " · " + hh + ":" + mm;
+        }
+        txt.textContent = line;
+        item.appendChild(badge);
+        item.appendChild(txt);
+        cont.appendChild(item);
+      }
+    }
+
+    function renderOptionals() {
+      const days = state.optionalDays;
+      const horas = days * 8;
+      document.getElementById("label-opcionales").textContent =
+        days + " día(s) opcionales (" + horas.toFixed(1) + " h)";
+      document.getElementById("total-opcionales").textContent =
+        horas.toFixed(1) + " h";
+    }
+
+    function renderTotals() {
+      const t = computeTotals();
+      const total = t.totalDisponibles;
+
+      document.getElementById("total-disponible").textContent =
+        total.toFixed(1) + " h";
+
+      const dias = Math.floor(total / 8);
+      const resto = total - dias * 8;
+      const detalle =
+        "(" + dias + " día(s) y " + resto.toFixed(1) + " h)";
+      document.getElementById("total-detalle-dias").textContent = detalle;
+
+      document.getElementById("total-extra").textContent =
+        t.totalExtra.toFixed(1) + " h";
+      document.getElementById("total-2x1-base").textContent =
+        t.base2x1.toFixed(1) + " h";
+      document.getElementById("total-2x1-reales").textContent =
+        t.real2x1.toFixed(1) + " h";
+      document.getElementById("total-correturnos").textContent =
+        t.totalCorreturnos.toFixed(1) + " h";
+    }
+
+    function renderAll() {
+      renderCalendar();
+      renderOptionals();
+      renderTotals();
+      renderDaySection();
+      renderGlobalHistory();
+    }
+
+    function onApply() {
+      if (!selectedDate) return;
+      const input = document.getElementById("hours-input");
+      const raw = input.value.trim();
+      if (!raw) return;
+      const val = parseFloat(raw.replace(",", "."));
+      if (isNaN(val) || val === 0) return;
+
+      let mode = selectedMode;
+      if (val < 0) {
+        mode = "Resta";
+      }
+
+      const key = dateKey(selectedDate);
+      if (!state.records[key]) {
+        state.records[key] = [];
+      }
+      state.records[key].push({
+        hours: val,
+        mode: mode,
+        timestamp: new Date().toISOString()
+      });
+
+      input.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function initModePills() {
+      const pills = document.querySelectorAll(".pill");
+      for (let i = 0; i < pills.length; i++) {
+        const pill = pills[i];
+        pill.addEventListener("click", function () {
+          for (let j = 0; j < pills.length; j++) {
+            pills[j].classList.remove("active");
+          }
+          pill.classList.add("active");
+          selectedMode = pill.getAttribute("data-mode") || "Correturnos";
+        });
+      }
+    }
+
+    function initOptionalButtons() {
+      const minus = document.getElementById("btn-opt-minus");
+      const plus = document.getElementById("btn-opt-plus");
+
+      minus.addEventListener("click", function () {
+        if (state.optionalDays > 0) {
+          state.optionalDays -= 1;
+          saveState();
+          renderAll();
+        }
+      });
+
+      plus.addEventListener("click", function () {
+        state.optionalDays += 1;
+        saveState();
+        renderAll();
+      });
+    }
+
+    function initCalendarButtons() {
+      document.getElementById("btn-prev").addEventListener("click", function () {
+        currentMonth -= 1;
+        if (currentMonth < 0) {
+          currentMonth = 11;
+          currentYear -= 1;
+        }
+        renderAll();
+      });
+      document.getElementById("btn-next").addEventListener("click", function () {
+        currentMonth += 1;
+        if (currentMonth > 11) {
+          currentMonth = 0;
+          currentYear += 1;
+        }
+        renderAll();
+      });
+    }
+
+    function initDayButtons() {
+      document.getElementById("btn-apply").addEventListener("click", onApply);
+
+      document
+        .getElementById("hours-input")
+        .addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            onApply();
+          }
+        });
+
+      document
+        .getElementById("btn-clear-day")
+        .addEventListener("click", function () {
+          if (!selectedDate) return;
+          if (!confirm("¿Borrar todos los movimientos de este día?")) return;
+          const key = dateKey(selectedDate);
+          delete state.records[key];
+          saveState();
+          renderAll();
+        });
+
+      document
+        .getElementById("btn-reset-all")
+        .addEventListener("click", function () {
+          if (
+            !confirm(
+              "¿Seguro que quieres reiniciar todo? Se borrarán todos los registros."
+            )
+          )
+        )
+            return;
+          state.optionalDays = 0;
+          state.records = {};
+          saveState();
+          renderAll();
+        });
+    }
+
+    async function init() {
+      await loadState();
+
+      const today = new Date();
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      selectedDate = today;
+
+      initModePills();
+      initOptionalButtons();
+      initCalendarButtons();
+      initDayButtons();
+
+      renderAll();
+    }
+
+    init();
+  })();
+</script>
+</body>
+</html>
